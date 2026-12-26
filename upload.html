@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>আপলোড করুন — Video Website</title>
+<meta name="description" content="ভিডিও বা ছবির লিংক বসিয়ে আপলোড করুন, index পেজের গ্যালারিতে দেখাবে।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1020; --bg2:#111936; --card:#161f42; --card2:#1b2752;
+    --text:#f2f5ff; --muted:#a9b4d6; --line:rgba(255,255,255,.12);
+    --accent:#6c5cff; --accent2:#00c2ff; --danger:#ff5c7a; --ok:#2ee6a8;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--text);
+    font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(108,92,255,.35), transparent 60%),
+      radial-gradient(800px 450px at -10% 10%, rgba(0,194,255,.22), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+  }
+  header{
+    position:sticky; top:0; z-index:20; backdrop-filter:blur(14px);
+    background:rgba(11,16,32,.78); border-bottom:1px solid var(--line);
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 18px}
+  .bar{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 0}
+  .logo{display:flex; align-items:center; gap:11px; font-weight:700; font-size:1.15rem; color:var(--text); text-decoration:none}
+  .logo .play{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 8px 22px rgba(108,92,255,.45);
+  }
+  .logo small{display:block; font-weight:500; color:var(--muted); font-size:.78rem}
+  .nav{display:flex; align-items:center; gap:16px}
+  .mode{color:var(--muted); font-size:.85rem; text-align:right}
+  .mode b{color:var(--ok); font-weight:600}
+  .btn-nav{
+    padding:10px 20px; border-radius:999px; font-weight:700; color:var(--text); text-decoration:none;
+    background:rgba(255,255,255,.07); border:1px solid var(--line); white-space:nowrap;
+  }
+  main{padding:34px 0 60px}
+  .box{max-width:680px; margin:0 auto}
+  h1{font-size:clamp(1.6rem,4.5vw,2.3rem); line-height:1.25; margin:6px 0 8px; text-align:center}
+  .sub{color:var(--muted); margin:0 auto 26px; max-width:560px; line-height:1.65; text-align:center}
+  .panel{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px; box-shadow:0 18px 45px rgba(0,0,0,.35);
+  }
+  label{font-size:.9rem; color:var(--muted); display:block; margin:0 0 7px; font-weight:600}
+  .field{margin-bottom:18px}
+  input[type="url"],input[type="text"]{
+    width:100%; padding:14px; border-radius:12px; border:1px solid var(--line);
+    background:rgba(0,0,0,.28); color:var(--text); font:inherit; outline:none;
+  }
+  input:focus{border-color:var(--accent2); box-shadow:0 0 0 3px rgba(0,194,255,.22)}
+  .hint{color:var(--muted); font-size:.86rem; line-height:1.6; margin-top:8px}
+  .preview{
+    display:none; margin:4px 0 18px; border-radius:14px; overflow:hidden;
+    border:1px solid var(--line); background:#070b18; aspect-ratio:16/9;
+  }
+  .preview.show{display:block}
+  .preview img,.preview iframe,.preview video{width:100%; height:100%; object-fit:cover; border:0; display:block}
+  .preview-tag{
+    display:none; margin:0 0 8px; font-size:.86rem; color:var(--ok); font-weight:600;
+  }
+  .preview-tag.show{display:block}
+  button{font:inherit; cursor:pointer; border:0}
+  .btn-upload{
+    width:100%; padding:15px 26px; border-radius:12px; font-weight:700; color:#fff; font-size:1.05rem;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 10px 26px rgba(108,92,255,.4); transition:transform .15s ease, opacity .15s ease;
+  }
+  .btn-upload:hover{transform:translateY(-1px)}
+  .btn-upload:disabled{opacity:.55; cursor:wait; transform:none}
+  .notice{margin-top:16px; padding:12px 15px; border-radius:12px; display:none; line-height:1.6; font-size:.95rem; text-align:center}
+  .notice.show{display:block}
+  .notice.ok{background:rgba(46,230,168,.13); border:1px solid rgba(46,230,168,.4)}
+  .notice.err{background:rgba(255,92,122,.13); border:1px solid rgba(255,92,122,.45)}
+  .back{display:block; text-align:center; margin-top:22px; color:var(--accent2); font-weight:700; text-decoration:none}
+  footer{border-top:1px solid var(--line); padding:22px 0 30px; color:var(--muted); font-size:.9rem; text-align:center}
+  @media (max-width:760px){ .mode{display:none} .panel{padding:18px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="index.html">
+      <span class="play" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="#fff"><path d="M4 2.5v11l9-5.5z"/></svg>
+      </span>
+      <span>Video Website<small>ভিডিও ও ছবি গ্যালারি</small></span>
+    </a>
+    <div class="nav">
+      <div class="mode" id="modeLabel">লোড হচ্ছে…</div>
+      <a class="btn-nav" href="index.html">← গ্যালারি দেখুন</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="box">
+    <h1>ভিডিও / ছবি আপলোড করুন</h1>
+    <p class="sub">লিংক বসিয়ে আপলোড করলেই সেটা <b>index পেজের গ্যালারিতে</b> দেখাবে, আর আপলোড শেষে আপনাকে সেখানেই নিয়ে যাওয়া হবে।</p>
+
+    <section class="panel" aria-label="আপলোড ফর্ম">
+      <form id="uploadForm">
+        <div class="field">
+          <label for="linkInput">ভিডিও / ছবির লিংক *</label>
+          <input type="url" id="linkInput" placeholder="https://www.youtube.com/watch?v=… অথবা https://…/photo.jpg" required autocomplete="off">
+          <div class="hint">YouTube, Vimeo, সরাসরি mp4/webm ভিডিও এবং jpg/png/webp/gif ছবির লিংক চলবে। লিংক বসালেই নিচে প্রিভিউ দেখাবে।</div>
+        </div>
+
+        <div class="preview-tag" id="previewTag"></div>
+        <div class="preview" id="preview"></div>
+
+        <div class="field">
+          <label for="titleInput">শিরোনাম (ঐচ্ছিক)</label>
+          <input type="text" id="titleInput" placeholder="যেমন: আমার নতুন ভিডিও" maxlength="120">
+        </div>
+
+        <button type="submit" class="btn-upload" id="uploadBtn">আপলোড করুন</button>
+        <div class="notice" id="notice" role="status"></div>
+      </form>
+    </section>
+
+    <a class="back" href="index.html">← index পেজে ফিরে যান</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Video Website — লিংক বসিয়ে ভিডিও ও ছবি দেখানোর সহজ গ্যালারি</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "video-website-media-v1";
+  var serverMode = false;
+
+  var form = document.getElementById("uploadForm");
+  var linkInput = document.getElementById("linkInput");
+  var titleInput = document.getElementById("titleInput");
+  var uploadBtn = document.getElementById("uploadBtn");
+  var notice = document.getElementById("notice");
+  var preview = document.getElementById("preview");
+  var previewTag = document.getElementById("previewTag");
+  var modeLabel = document.getElementById("modeLabel");
+
+  function showNotice(msg, ok){
+    notice.textContent = msg;
+    notice.className = "notice show " + (ok ? "ok" : "err");
+  }
+  function hideNotice(){ notice.className = "notice"; }
+
+  /* ---------- লিংক চেনা ---------- */
+  function parseMedia(raw){
+    var url;
+    try { url = new URL(String(raw).trim()); } catch(e){ return null; }
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    var host = url.hostname.replace(/^www\./,"").toLowerCase();
+    var path = url.pathname;
+
+    var ytId = null;
+    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com"){
+      if (path === "/watch") ytId = url.searchParams.get("v");
+      else {
+        var m = path.match(/^\/(shorts|embed|live|v)\/([\w-]{6,})/);
+        if (m) ytId = m[2];
+      }
+    } else if (host === "youtu.be"){
+      var m2 = path.match(/^\/([\w-]{6,})/);
+      if (m2) ytId = m2[1];
+    }
+    if (ytId && /^[\w-]{6,}$/.test(ytId)){
+      return { type:"video", provider:"youtube", embedId:ytId,
+               thumb:"https://i.ytimg.com/vi/" + ytId + "/hqdefault.jpg" };
+    }
+    if (host === "vimeo.com" || host === "player.vimeo.com"){
+      var vm = path.match(/(\d{5,})/);
+      if (vm) return { type:"video", provider:"vimeo", embedId:vm[1], thumb:"" };
+    }
+    var ext = (path.split(".").pop() || "").toLowerCase();
+    if (["mp4","webm","mov","m4v","ogg"].indexOf(ext) !== -1){
+      return { type:"video", provider:"file", embedId:"", thumb:"" };
+    }
+    if (["jpg","jpeg","png","webp","gif","avif","svg","bmp"].indexOf(ext) !== -1){
+      return { type:"image", provider:"file", embedId:"", thumb:url.href };
+    }
+    return null;
+  }
+
+  /* ---------- প্রিভিউ ---------- */
+  function updatePreview(){
+    var raw = linkInput.value.trim();
+    preview.innerHTML = "";
+    preview.className = "preview";
+    previewTag.className = "preview-tag";
+    if (!raw) return;
+    var parsed = parseMedia(raw);
+    if (!parsed) return;
+    previewTag.textContent = parsed.type === "video" ? "▶ ভিডিও চেনা গেছে — প্রিভিউ:" : "🖼 ছবি চেনা গেছে — প্রিভিউ:";
+    previewTag.className = "preview-tag show";
+    preview.className = "preview show";
+    if (parsed.type === "image"){
+      var img = document.createElement("img");
+      img.src = raw; img.alt = "প্রিভিউ";
+      preview.appendChild(img);
+    } else if (parsed.provider === "youtube"){
+      var t = document.createElement("img");
+      t.src = parsed.thumb; t.alt = "ভিডিও প্রিভিউ";
+      preview.appendChild(t);
+    } else if (parsed.provider === "vimeo"){
+      var f = document.createElement("iframe");
+      f.src = "https://player.vimeo.com/video/" + encodeURIComponent(parsed.embedId);
+      f.allow = "fullscreen; picture-in-picture";
+      preview.appendChild(f);
+    } else {
+      var v = document.createElement("video");
+      v.src = raw; v.controls = true; v.muted = true; v.playsInline = true; v.preload = "metadata";
+      preview.appendChild(v);
+    }
+  }
+  linkInput.addEventListener("input", updatePreview);
+  linkInput.addEventListener("paste", function(){ setTimeout(updatePreview, 50); });
+
+  /* ---------- সার্ভার আছে কিনা ---------- */
+  fetch("api/media", { headers:{ "Accept":"application/json" } })
+    .then(function(r){ if(!r.ok) throw new Error("no api"); return r.json(); })
+    .then(function(data){
+      if (!data || !Array.isArray(data.items)) throw new Error("bad api");
+      serverMode = true;
+      modeLabel.innerHTML = "সেভ হবে: <b>সার্ভারে (সবার জন্য)</b>";
+    })
+    .catch(function(){
+      serverMode = false;
+      modeLabel.innerHTML = "সেভ হবে: <b>এই ব্রাউজারে</b>";
+    });
+
+  function loadLocal(){
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+
+  /* ---------- আপলোড ---------- */
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    hideNotice();
+    var raw = linkInput.value.trim();
+    var parsed = parseMedia(raw);
+    if (!parsed){
+      showNotice("এই লিংকটা চেনা যাচ্ছে না। YouTube/Vimeo লিংক, অথবা .mp4/.webm ভিডিও, অথবা .jpg/.png ছবির সরাসরি লিংক দিন।", false);
+      return;
+    }
+    var item = {
+      id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+      url: raw,
+      title: titleInput.value.trim() || (parsed.type === "video" ? "নতুন ভিডিও" : "নতুন ছবি"),
+      type: parsed.type,
+      provider: parsed.provider,
+      embedId: parsed.embedId,
+      thumb: parsed.thumb,
+      createdAt: Date.now()
+    };
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = "আপলোড হচ্ছে…";
+
+    function done(){
+      showNotice("হয়ে গেছে ✅ index পেজে নিয়ে যাচ্ছি…", true);
+      setTimeout(function(){ window.location.href = "index.html?uploaded=1"; }, 900);
+    }
+    function saveLocalAndDone(){
+      var items = loadLocal();
+      items.unshift(item);
+      try { localStorage.setItem(LS_KEY, JSON.stringify(items)); } catch(err){}
+      done();
+    }
+
+    if (serverMode){
+      fetch("api/media", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify(item)
+      }).then(function(r){
+        if (!r.ok) throw new Error("post failed");
+        done();
+      }).catch(function(){
+        serverMode = false;
+        saveLocalAndDone();
+      });
+    } else {
+      saveLocalAndDone();
+    }
+  });
+})();
+</script>
+</body>
+</html>

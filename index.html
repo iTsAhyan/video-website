@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Website — ভিডিও ও ছবি গ্যালারি</title>
+<meta name="description" content="ভিডিও ও ছবির লিংক বসিয়ে আপলোড করুন, index পেজেই দেখুন। YouTube, Vimeo, mp4/webm ভিডিও ও ছবির লিংক সাপোর্ট করে।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1020; --bg2:#111936; --card:#161f42; --card2:#1b2752;
+    --text:#f2f5ff; --muted:#a9b4d6; --line:rgba(255,255,255,.12);
+    --accent:#6c5cff; --accent2:#00c2ff; --danger:#ff5c7a; --ok:#2ee6a8;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text);
+    font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(108,92,255,.35), transparent 60%),
+      radial-gradient(800px 450px at -10% 10%, rgba(0,194,255,.22), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+  }
+  header{
+    position:sticky; top:0; z-index:20; backdrop-filter:blur(14px);
+    background:rgba(11,16,32,.78); border-bottom:1px solid var(--line);
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 18px}
+  .bar{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 0}
+  .logo{display:flex; align-items:center; gap:11px; font-weight:700; font-size:1.15rem; letter-spacing:.2px}
+  .logo .play{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 8px 22px rgba(108,92,255,.45);
+  }
+  .logo small{display:block; font-weight:500; color:var(--muted); font-size:.78rem}
+  .mode{color:var(--muted); font-size:.85rem; text-align:right}
+  .mode b{color:var(--ok); font-weight:600}
+  .nav{display:flex; align-items:center; gap:16px}
+  .btn-nav{
+    padding:10px 20px; border-radius:999px; font-weight:700; color:#fff; text-decoration:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 8px 22px rgba(108,92,255,.4); white-space:nowrap;
+  }
+  main{padding:30px 0 60px}
+  h1{font-size:clamp(1.7rem,4.5vw,2.6rem); line-height:1.2; margin:6px 0 8px}
+  .sub{color:var(--muted); margin:0 0 24px; max-width:720px; line-height:1.65}
+  .panel{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; box-shadow:0 18px 45px rgba(0,0,0,.35);
+  }
+  .panel h2{margin:0 0 4px; font-size:1.15rem}
+  .panel p{margin:0 0 16px; color:var(--muted); font-size:.93rem; line-height:1.6}
+  form.upload{display:grid; grid-template-columns:1fr 280px auto; gap:12px}
+  label{font-size:.85rem; color:var(--muted); display:block; margin-bottom:6px}
+  input[type="url"],input[type="text"],input[type="search"]{
+    width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--line);
+    background:rgba(0,0,0,.28); color:var(--text); font:inherit; outline:none;
+  }
+  input:focus{border-color:var(--accent2); box-shadow:0 0 0 3px rgba(0,194,255,.22)}
+  button{font:inherit; cursor:pointer; border:0}
+  .btn-upload{
+    align-self:end; padding:13px 26px; border-radius:12px; font-weight:700; color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 10px 26px rgba(108,92,255,.4); transition:transform .15s ease, opacity .15s ease;
+    white-space:nowrap;
+  }
+  .btn-upload:hover{transform:translateY(-1px)}
+  .btn-upload:disabled{opacity:.55; cursor:wait; transform:none}
+  .notice{margin-top:14px; padding:11px 14px; border-radius:12px; display:none; line-height:1.55; font-size:.94rem}
+  .notice.show{display:block}
+  .notice.ok{background:rgba(46,230,168,.13); border:1px solid rgba(46,230,168,.4)}
+  .notice.err{background:rgba(255,92,122,.13); border:1px solid rgba(255,92,122,.45)}
+  .tools{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin:30px 0 16px}
+  .filters{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{
+    padding:8px 16px; border-radius:999px; color:var(--text);
+    background:rgba(255,255,255,.07); border:1px solid var(--line); font-weight:600;
+  }
+  .chip.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent; color:#fff}
+  .search{max-width:320px; flex:1 1 220px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; display:flex; flex-direction:column;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .card:hover{transform:translateY(-3px); border-color:rgba(0,194,255,.45)}
+  .thumb{position:relative; aspect-ratio:16/9; background:#070b18; cursor:pointer; overflow:hidden}
+  .thumb img,.thumb video{width:100%; height:100%; object-fit:cover; display:block}
+  .thumb .playbtn{
+    position:absolute; inset:0; display:grid; place-items:center;
+    background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55));
+  }
+  .thumb .playbtn span{
+    width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;
+    background:rgba(108,92,255,.92); box-shadow:0 10px 26px rgba(0,0,0,.5);
+  }
+  .badge{
+    position:absolute; top:10px; left:10px; padding:3px 10px; border-radius:999px;
+    background:rgba(0,0,0,.65); font-size:.78rem; font-weight:600; z-index:2;
+  }
+  .meta{padding:14px 16px 16px; display:flex; flex-direction:column; gap:6px; flex:1}
+  .meta h3{margin:0; font-size:1.02rem; line-height:1.45; word-break:break-word}
+  .meta .date{color:var(--muted); font-size:.82rem}
+  .meta .row{margin-top:auto; padding-top:10px; display:flex; gap:8px}
+  .btn-ghost{
+    flex:1; padding:9px 10px; border-radius:10px; text-align:center; text-decoration:none;
+    background:rgba(255,255,255,.07); border:1px solid var(--line); color:var(--text); font-weight:600; font-size:.9rem;
+  }
+  .btn-del{
+    padding:9px 14px; border-radius:10px; font-weight:600; font-size:.9rem;
+    background:rgba(255,92,122,.13); border:1px solid rgba(255,92,122,.4); color:#ffb3c1;
+  }
+  .empty{
+    text-align:center; padding:56px 20px; color:var(--muted);
+    border:1.5px dashed var(--line); border-radius:var(--radius); line-height:1.7;
+  }
+  .empty .big{font-size:2.4rem; display:block; margin-bottom:8px}
+  footer{border-top:1px solid var(--line); padding:22px 0 30px; color:var(--muted); font-size:.9rem; text-align:center}
+  .modal{
+    position:fixed; inset:0; z-index:50; display:none; place-items:center; padding:18px;
+    background:rgba(3,6,16,.88); backdrop-filter:blur(6px);
+  }
+  .modal.open{display:grid}
+  .modal-box{width:min(960px,100%); max-height:92vh; display:flex; flex-direction:column; gap:12px}
+  .modal-head{display:flex; align-items:center; justify-content:space-between; gap:14px}
+  .modal-head h3{margin:0; font-size:1.05rem; word-break:break-word}
+  .btn-close{
+    width:40px;height:40px;border-radius:50%;flex:0 0 auto;color:#fff;font-size:1.05rem;
+    background:rgba(255,255,255,.12); border:1px solid var(--line);
+  }
+  .stage{border-radius:16px; overflow:hidden; background:#000; aspect-ratio:16/9; display:grid; place-items:center}
+  .stage iframe,.stage video{width:100%; height:100%; border:0; display:block}
+  .stage img{max-width:100%; max-height:78vh; object-fit:contain; display:block}
+  .stage.img-stage{aspect-ratio:auto; background:transparent}
+  @media (max-width:760px){
+    form.upload{grid-template-columns:1fr}
+    .btn-upload{width:100%}
+    .mode{display:none}
+    .grid{grid-template-columns:1fr}
+    .search{max-width:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="logo">
+      <span class="play" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="#fff"><path d="M4 2.5v11l9-5.5z"/></svg>
+      </span>
+      <span>Video Website<small>ভিডিও ও ছবি গ্যালারি</small></span>
+    </div>
+    <div class="nav">
+      <div class="mode" id="modeLabel">লোড হচ্ছে…</div>
+      <a class="btn-nav" href="upload.html">＋ আপলোড করুন</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>ভিডিও ও ছবি গ্যালারি</h1>
+  <p class="sub">আপলোড করা সব ভিডিও ও ছবি এখানে দেখা যাবে। নতুন কিছু যোগ করতে উপরের <b>আপলোড করুন</b> বাটনে ক্লিক করুন — আপলোড শেষ হলেই সেটা এই index পেজে চলে আসবে।</p>
+
+  <div class="notice" id="notice" role="status"></div>
+
+  <div class="tools">
+    <div class="filters" id="filters">
+      <button type="button" class="chip active" data-filter="all">সব (<span id="countAll">0</span>)</button>
+      <button type="button" class="chip" data-filter="video">ভিডিও (<span id="countVideo">0</span>)</button>
+      <button type="button" class="chip" data-filter="image">ছবি (<span id="countImage">0</span>)</button>
+    </div>
+    <div class="search">
+      <input type="search" id="searchInput" placeholder="শিরোনাম দিয়ে খুঁজুন…" aria-label="খুঁজুন">
+    </div>
+  </div>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div class="empty" id="empty" hidden>
+    <span class="big">🎬</span>
+    এখনো কিছু যোগ করা হয়নি।<br><a href="upload.html" style="color:var(--accent2);font-weight:700">আপলোড পেজে গিয়ে</a> ভিডিও বা ছবির লিংক বসিয়ে আপলোড করুন।
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Video Website — লিংক বসিয়ে ভিডিও ও ছবি দেখানোর সহজ গ্যালারি</div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="মিডিয়া প্লেয়ার">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button type="button" class="btn-close" id="modalClose" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <div class="stage" id="stage"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "video-website-media-v1";
+  var items = [];
+  var filter = "all";
+  var query = "";
+  var serverMode = false;
+
+  var grid = document.getElementById("grid");
+  var empty = document.getElementById("empty");
+  var notice = document.getElementById("notice");
+  var modeLabel = document.getElementById("modeLabel");
+  var modal = document.getElementById("modal");
+  var stage = document.getElementById("stage");
+  var modalTitle = document.getElementById("modalTitle");
+
+  function showNotice(msg, ok){
+    notice.textContent = msg;
+    notice.className = "notice show " + (ok ? "ok" : "err");
+  }
+  function hideNotice(){ notice.className = "notice"; }
+
+  /* ---------- সংরক্ষণ: সার্ভার থাকলে সার্ভারে, না হলে এই ব্রাউজারে ---------- */
+  function loadLocal(){
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+  function saveLocal(){
+    try { localStorage.setItem(LS_KEY, JSON.stringify(items)); } catch(e){}
+  }
+
+  function load(){
+    fetch("api/media", { headers:{ "Accept":"application/json" } })
+      .then(function(r){ if(!r.ok) throw new Error("no api"); return r.json(); })
+      .then(function(data){
+        if (!data || !Array.isArray(data.items)) throw new Error("bad api");
+        serverMode = true;
+        items = data.items;
+        modeLabel.innerHTML = "সেভ হচ্ছে: <b>সার্ভারে (সবার জন্য)</b>";
+        render();
+      })
+      .catch(function(){
+        serverMode = false;
+        items = loadLocal();
+        modeLabel.innerHTML = "সেভ হচ্ছে: <b>এই ব্রাউজারে</b>";
+        render();
+      });
+  }
+
+  /* ---------- গ্যালারি ---------- */
+  function fmtDate(ts){
+    try {
+      return new Date(ts).toLocaleDateString("bn-BD", { day:"numeric", month:"long", year:"numeric" });
+    } catch(e){ return ""; }
+  }
+
+  function render(){
+    var videos = items.filter(function(i){ return i.type === "video"; }).length;
+    document.getElementById("countAll").textContent = items.length;
+    document.getElementById("countVideo").textContent = videos;
+    document.getElementById("countImage").textContent = items.length - videos;
+
+    var shown = items.filter(function(i){
+      if (filter !== "all" && i.type !== filter) return false;
+      if (query && (i.title || "").toLowerCase().indexOf(query) === -1) return false;
+      return true;
+    });
+
+    grid.innerHTML = "";
+    empty.hidden = shown.length !== 0;
+    if (!shown.length && items.length){
+      empty.innerHTML = '<span class="big">🔍</span>এই খোঁজে কিছু পাওয়া যায়নি।';
+    } else if (!items.length){
+      empty.innerHTML = '<span class="big">🎬</span>এখনো কিছু যোগ করা হয়নি।<br><a href="upload.html" style="color:var(--accent2);font-weight:700">আপলোড পেজে গিয়ে</a> ভিডিও বা ছবির লিংক বসিয়ে আপলোড করুন।';
+    }
+
+    shown.forEach(function(item){
+      var card = document.createElement("article");
+      card.className = "card";
+
+      var thumb = document.createElement("div");
+      thumb.className = "thumb";
+      thumb.title = "দেখতে ক্লিক করুন";
+      var badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = item.type === "video" ? "▶ ভিডিও" : "🖼 ছবি";
+      thumb.appendChild(badge);
+
+      if (item.type === "image"){
+        var img = document.createElement("img");
+        img.src = item.url; img.alt = item.title || "ছবি"; img.loading = "lazy";
+        thumb.appendChild(img);
+      } else if (item.thumb){
+        var timg = document.createElement("img");
+        timg.src = item.thumb; timg.alt = item.title || "ভিডিও"; timg.loading = "lazy";
+        thumb.appendChild(timg);
+        thumb.appendChild(playOverlay());
+      } else if (item.provider === "file"){
+        var vid = document.createElement("video");
+        vid.src = item.url; vid.muted = true; vid.preload = "metadata"; vid.playsInline = true;
+        thumb.appendChild(vid);
+        thumb.appendChild(playOverlay());
+      } else {
+        thumb.appendChild(playOverlay());
+      }
+      thumb.addEventListener("click", function(){ openPlayer(item); });
+      card.appendChild(thumb);
+
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      var h = document.createElement("h3");
+      h.textContent = item.title || (item.type === "video" ? "ভিডিও" : "ছবি");
+      meta.appendChild(h);
+      var d = document.createElement("div");
+      d.className = "date";
+      d.textContent = fmtDate(item.createdAt);
+      meta.appendChild(d);
+
+      var row = document.createElement("div");
+      row.className = "row";
+      var open = document.createElement("a");
+      open.className = "btn-ghost";
+      open.href = item.url; open.target = "_blank"; open.rel = "noopener noreferrer";
+      open.textContent = "মূল লিংক";
+      row.appendChild(open);
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "btn-del"; del.textContent = "মুছুন";
+      del.addEventListener("click", function(){ removeItem(item); });
+      row.appendChild(del);
+      meta.appendChild(row);
+      card.appendChild(meta);
+      grid.appendChild(card);
+    });
+  }
+
+  function playOverlay(){
+    var wrap = document.createElement("div");
+    wrap.className = "playbtn";
+    var s = document.createElement("span");
+    s.innerHTML = '<svg width="20" height="20" viewBox="0 0 16 16" fill="#fff"><path d="M4 2.5v11l9-5.5z"/></svg>';
+    wrap.appendChild(s);
+    return wrap;
+  }
+
+  /* ---------- প্লেয়ার ---------- */
+  function openPlayer(item){
+    modalTitle.textContent = item.title || (item.type === "video" ? "ভিডিও" : "ছবি");
+    stage.innerHTML = "";
+    stage.className = "stage" + (item.type === "image" ? " img-stage" : "");
+    if (item.type === "image"){
+      var img = document.createElement("img");
+      img.src = item.url; img.alt = modalTitle.textContent;
+      stage.appendChild(img);
+    } else if (item.provider === "youtube"){
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(item.embedId) + "?autoplay=1&rel=0";
+      f.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture";
+      f.allowFullscreen = true;
+      stage.appendChild(f);
+    } else if (item.provider === "vimeo"){
+      var vf = document.createElement("iframe");
+      vf.src = "https://player.vimeo.com/video/" + encodeURIComponent(item.embedId) + "?autoplay=1";
+      vf.allow = "autoplay; fullscreen; picture-in-picture";
+      vf.allowFullscreen = true;
+      stage.appendChild(vf);
+    } else {
+      var v = document.createElement("video");
+      v.src = item.url; v.controls = true; v.autoplay = true; v.playsInline = true;
+      stage.appendChild(v);
+    }
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closePlayer(){
+    modal.classList.remove("open");
+    stage.innerHTML = "";
+    document.body.style.overflow = "";
+  }
+  document.getElementById("modalClose").addEventListener("click", closePlayer);
+  modal.addEventListener("click", function(e){ if (e.target === modal) closePlayer(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closePlayer(); });
+
+  /* ---------- মুছা ---------- */
+  function removeItem(item){
+    if (!confirm("“" + (item.title || "এটা") + "” মুছে ফেলবেন?")) return;
+    function finish(){
+      items = items.filter(function(i){ return i.id !== item.id; });
+      if (!serverMode) saveLocal();
+      render();
+      showNotice("মুছে ফেলা হয়েছে।", true);
+    }
+    if (serverMode){
+      fetch("api/media?id=" + encodeURIComponent(item.id), { method:"DELETE" })
+        .then(function(){ finish(); })
+        .catch(function(){ finish(); });
+    } else {
+      finish();
+    }
+  }
+
+  /* ---------- ফিল্টার / খোঁজা ---------- */
+  document.getElementById("filters").addEventListener("click", function(e){
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    filter = btn.getAttribute("data-filter");
+    var chips = document.querySelectorAll(".chip");
+    chips.forEach(function(c){ c.classList.toggle("active", c === btn); });
+    render();
+  });
+  document.getElementById("searchInput").addEventListener("input", function(e){
+    query = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  load();
+  if (new URLSearchParams(window.location.search).get("uploaded") === "1"){
+    showNotice("আপলোড হয়ে গেছে ✅ আপনার ভিডিও/ছবিটা গ্যালারির সবার উপরে আছে।", true);
+    history.replaceState(null, "", window.location.pathname);
+  }
+})();
+</script>
+</body>
+</html>
